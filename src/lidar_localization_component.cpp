@@ -338,6 +338,11 @@ CallbackReturn PCLLocalization::on_activate(const rclcpp_lifecycle::State &)
     std::chrono::seconds(120),
     std::bind(&PCLLocalization::performanceTimerCallback, this));
 
+  // Create fitness monitor timer: 每 30s 输出一次当前 fitness（成功/失败都输出）
+  fitness_log_timer_ = create_wall_timer(
+    std::chrono::seconds(30),
+    std::bind(&PCLLocalization::fitnessLogTimerCallback, this));
+
   RCLCPP_INFO(get_logger(), "Activating end");
   return CallbackReturn::SUCCESS;
 }
@@ -1246,6 +1251,13 @@ void PCLLocalization::cloudReceived(const sensor_msgs::msg::PointCloud2::ConstSh
 
   bool has_converged = search_result.has_converged;
   double fitness_score = search_result.fitness_score;
+
+  // 记录最近一次配准结果（无论后续是否被接受），供 30s fitness 监控定时器输出
+  last_fitness_score_ = fitness_score;
+  last_fitness_phase_ = first_localization_done_ ? "ongoing" : "initial";
+  last_fitness_accepted_ = false;
+  last_fitness_time_ = std::chrono::steady_clock::now();
+  has_last_fitness_ = true;
   
   // 质量检查：根据阶段使用不同阈值
   // - 初始定位（!first_localization_done_）: 使用宽松阈值 initial_score_threshold_
@@ -1353,6 +1365,8 @@ void PCLLocalization::cloudReceived(const sensor_msgs::msg::PointCloud2::ConstSh
   
   // Update current fitness score
   current_fitness_score_ = fitness_score;
+  // 初始定位回退(fallback)时 fitness 必然超阈值，会落在此处，故按阈值判定是否真正被接受
+  last_fitness_accepted_ = (fitness_score <= effective_threshold);
   if (fitness_score < best_fitness_score_) {
     best_fitness_score_ = fitness_score;
     RCLCPP_INFO(get_logger(), "New minimum fitness score: %lf", fitness_score);
@@ -1617,6 +1631,24 @@ void PCLLocalization::performanceTimerCallback()
   if (icp_performance_stats_.empty() && ndt_performance_stats_.empty()) {
     RCLCPP_DEBUG(get_logger(), "No ICP/NDT performance data in the last 30 seconds");
   }
+}
+
+void PCLLocalization::fitnessLogTimerCallback()
+{
+  if (!has_last_fitness_) {
+    RCLCPP_INFO(get_logger(), "Fitness monitor: no registration attempted yet");
+    return;
+  }
+
+  const double age = std::chrono::duration<double>(
+    std::chrono::steady_clock::now() - last_fitness_time_).count();
+  const double threshold =
+    (last_fitness_phase_ == "ongoing") ? ongoing_score_threshold_ : initial_score_threshold_;
+
+  RCLCPP_INFO(get_logger(),
+    "Fitness monitor: fitness=%.6f %s phase=%s threshold=%.6f best=%.6f age=%.1fs",
+    last_fitness_score_, last_fitness_accepted_ ? "ACCEPTED" : "REJECTED",
+    last_fitness_phase_.c_str(), threshold, best_fitness_score_, age);
 }
 
 void PCLLocalization::buildTargetKdTree()

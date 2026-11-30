@@ -187,6 +187,14 @@ public:
   double best_fitness_score_{0.0};                                    // Track minimum fitness score ever seen (inited to threshold in constructor)
   bool enable_dynamic_threshold_{true};  // Enable dynamic threshold mechanism
   double dynamic_threshold_factor_{2.0};  // Factor for dynamic threshold (new score must be <= current * factor)
+
+  // 30s fitness 监控：记录最近一次配准结果（无论接受/拒绝），由定时器周期输出
+  double last_fitness_score_{std::numeric_limits<double>::max()};
+  bool has_last_fitness_{false};
+  bool last_fitness_accepted_{false};
+  std::string last_fitness_phase_{"none"};
+  std::chrono::steady_clock::time_point last_fitness_time_{};
+  rclcpp::TimerBase::SharedPtr fitness_log_timer_;
   
   // KdTree for target map (用于 per-axis fitness score 计算)
   pcl::KdTreeFLANN<pcl::PointXYZI>::Ptr target_kdtree_;
@@ -246,6 +254,7 @@ public:
   
   // Performance statistics methods
   void performanceTimerCallback();
+  void fitnessLogTimerCallback();
   void addPerformanceStatistics(const std::string& method, double duration);
   
   struct SearchResult {
