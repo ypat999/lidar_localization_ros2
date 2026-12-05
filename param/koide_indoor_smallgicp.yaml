@@ -44,7 +44,6 @@
     local_map_min_points: 100
     reject_above_score_threshold: true
     enable_borderline_seed_rejection_gate: false
-    enable_map_odom_tf: false
     global_frame_id: map
     odom_frame_id: odom
     base_frame_id: base_link

@@ -47,7 +47,6 @@
     rejected_seed_update_max_fitness: 10.0
     rejected_seed_update_max_correction_translation_m: 2.0
     rejected_seed_update_max_correction_yaw_deg: 2.0
-    enable_map_odom_tf: false
     global_frame_id: map
     odom_frame_id: odom
     base_frame_id: base_link

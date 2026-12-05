@@ -29,7 +29,6 @@
     enable_debug: false
     predict_pose_from_previous_delta: false
     reject_above_score_threshold: false
-    enable_map_odom_tf: false
     global_frame_id: map
     odom_frame_id: odom
     base_frame_id: base_link

@@ -38,7 +38,6 @@
       use_odom: true
       use_imu: false
       enable_debug: false
-      enable_map_odom_tf: true
       global_frame_id: rkbot/map
       odom_frame_id: rkbot/odom
       base_frame_id: rkbot/base_footprint

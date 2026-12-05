@@ -50,7 +50,6 @@
     enable_borderline_seed_rejection_gate: true
     borderline_seed_gate_score_threshold: 12.0
     borderline_seed_gate_min_seed_translation_m: 1.0
-    enable_map_odom_tf: false
     global_frame_id: map
     odom_frame_id: odom
     base_frame_id: base_link

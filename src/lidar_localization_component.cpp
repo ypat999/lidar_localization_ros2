@@ -65,7 +65,6 @@ PCLLocalization::PCLLocalization(const rclcpp::NodeOptions & options)
   declare_parameter("odom_frame_id", "odom");
   declare_parameter("base_frame_id", "base_link");
   declare_parameter("map_topic", "map3d");
-  declare_parameter("enable_map_odom_tf", false);
   declare_parameter("registration_method", "NDT");
   declare_parameter("initial_score_threshold", 0.5);  // 初始定位阈值（宽松）
   declare_parameter("ongoing_score_threshold", 0.1);  // 持续定位阈值（严格）
@@ -147,7 +146,6 @@ PCLLocalization::PCLLocalization(const rclcpp::NodeOptions & options)
         if (name == "global_frame_id") global_frame_id_ = p.as_string();
         else if (name == "odom_frame_id") odom_frame_id_ = p.as_string();
         else if (name == "base_frame_id") base_frame_id_ = p.as_string();
-        else if (name == "enable_map_odom_tf") enable_map_odom_tf_ = p.as_bool();
         else if (name == "registration_method") registration_method_ = p.as_string();
         else if (name == "ndt_resolution") ndt_resolution_ = p.as_double();
         else if (name == "ndt_step_size") ndt_step_size_ = p.as_double();
@@ -406,7 +404,6 @@ void PCLLocalization::initializeParameters()
   get_parameter("global_frame_id", global_frame_id_);
   get_parameter("odom_frame_id", odom_frame_id_);
   get_parameter("base_frame_id", base_frame_id_);
-  get_parameter("enable_map_odom_tf", enable_map_odom_tf_);
   get_parameter("registration_method", registration_method_);
   get_parameter("initial_score_threshold", initial_score_threshold_);
   get_parameter("ongoing_score_threshold", ongoing_score_threshold_);
@@ -476,7 +473,6 @@ void PCLLocalization::initializeParameters()
   RCLCPP_INFO(get_logger(),"global_frame_id: %s", global_frame_id_.c_str());
   RCLCPP_INFO(get_logger(),"odom_frame_id: %s", odom_frame_id_.c_str());
   RCLCPP_INFO(get_logger(),"base_frame_id: %s", base_frame_id_.c_str());
-  RCLCPP_INFO(get_logger(),"enable_map_odom_tf: %d", enable_map_odom_tf_);
   RCLCPP_INFO(get_logger(),"registration_method: %s", registration_method_.c_str());
   RCLCPP_INFO(get_logger(),"ndt_resolution: %lf", ndt_resolution_);
   RCLCPP_INFO(get_logger(),"ndt_step_size: %lf", ndt_step_size_);

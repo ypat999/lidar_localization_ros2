@@ -134,7 +134,6 @@ public:
   geometry_msgs::msg::Pose odom_at_localization_;  // odom->base pose at last successful localization
   bool use_imu_{false};
   bool enable_debug_{false};
-  bool enable_map_odom_tf_{false};
   bool enable_timer_publishing{false};
   double pose_publish_frequency_{1.0};
 

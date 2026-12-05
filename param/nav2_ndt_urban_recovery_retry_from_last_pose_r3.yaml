@@ -44,7 +44,6 @@
     enable_recovery_retry_from_last_pose: true
     recovery_retry_from_last_pose_min_rejections: 3
     recovery_retry_from_last_pose_max_accepted_gap_sec: 1.0
-    enable_map_odom_tf: false
     global_frame_id: map
     odom_frame_id: odom
     base_frame_id: base_link
