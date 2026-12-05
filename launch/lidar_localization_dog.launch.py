@@ -36,15 +36,15 @@ def generate_launch_description():
 
     # 启动参数声明
     cloud_topic = launch.substitutions.LaunchConfiguration(
-        'cloud_topic', default='/rkbot/lio/cloud_body')
+        'cloud_topic', default='lio/cloud_body')
     odom_topic = launch.substitutions.LaunchConfiguration(
-        'odom_topic', default='/rkbot/lio/robo/odom')
+        'odom_topic', default='lio/odom')
 
     ld.add_action(launch.actions.DeclareLaunchArgument(
-        'cloud_topic', default_value='/rkbot/lio/cloud_body',
+        'cloud_topic', default_value='lio/cloud_body',
         description='Point cloud topic for lidar localization'))
     ld.add_action(launch.actions.DeclareLaunchArgument(
-        'odom_topic', default_value='/rkbot/lio/odom',
+        'odom_topic', default_value='lio/odom',
         description='Odometry topic for lidar localization'))
 
     lidar_tf = launch_ros.actions.Node(
@@ -75,9 +75,9 @@ def generate_launch_description():
         executable='lidar_localization_node',
         parameters=[localization_param_dir, {'map_path': POINT_CLOUD_MAP_PATH}],
         remappings=[('cloud', cloud_topic),
-                    ('imu','/rkbot/livox/imu'),
+                    ('imu','livox/imu'),
                     ('odom', odom_topic),
-                    ('initialpose','/initialpose')],
+                    ('initialpose','initialpose')],
         prefix=['taskset -c 5,6'],   # 绑定 CPU 4
         output='screen')
 
